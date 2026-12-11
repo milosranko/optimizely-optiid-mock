@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+TestResults/
+
+# IDE / user state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Mock's RSA signing key, generated on first start (see the mock's README)
+App_Data/
+
+# Copied into the test project at build time by the EPiServer.OptimizelyIdentity package
+**/modules/_protected/

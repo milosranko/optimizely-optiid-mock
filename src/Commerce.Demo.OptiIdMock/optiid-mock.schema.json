@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://localhost:5100/schemas/optiid-mock.schema.json",
+  "title": "Local Opti ID mock data",
+  "description": "Users, groups, roles and instances served by the local Opti ID mock (SPEC §15, ADR-011). A user's roles on an instance are the union of the roles their groups grant it.",
+  "type": "object",
+  "required": [ "client", "organization", "instances", "groups", "users" ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "tokenLifetimeSeconds": {
+      "description": "Lifetime of access and ID tokens. The site refreshes tokens when less than 60 s remain, so values around 90 exercise the refresh flow.",
+      "type": "integer",
+      "minimum": 61,
+      "maximum": 86400,
+      "default": 3600
+    },
+    "client": {
+      "description": "The OIDC client the web site uses (EPiServer:Cms:OptimizelyIdentity:ClientId / ClientSecret).",
+      "type": "object",
+      "required": [ "clientId", "clientSecret", "redirectUris" ],
+      "additionalProperties": false,
+      "properties": {
+        "clientId": { "$ref": "#/$defs/nonEmpty" },
+        "clientSecret": { "$ref": "#/$defs/nonEmpty" },
+        "redirectUris": {
+          "description": "Exact callback URLs allowed, e.g. https://localhost:5000/signin-oid.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/httpUrl" }
+        },
+        "postLogoutRedirectUris": {
+          "description": "Exact URLs allowed after logout, e.g. https://localhost:5000/signout-oid.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/httpUrl" }
+        }
+      }
+    },
+    "organization": {
+      "type": "object",
+      "required": [ "id", "name" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "instances": {
+      "description": "Product instances in the organization. One must match EPiServer:Cms:OptimizelyIdentity:InstanceId; an instance with productName 'Admin Center' carries the Super Admin role that enables user sync.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [ "id", "name", "productName" ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/nonEmpty" },
+          "productName": { "$ref": "#/$defs/nonEmpty" },
+          "productType": { "type": "string" },
+          "region": { "type": "string" },
+          "navigationUrl": { "type": "string" }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [ "id", "name" ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/nonEmpty" },
+          "description": { "type": "string" },
+          "instancePermissions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [ "instanceId", "roles" ],
+              "additionalProperties": false,
+              "properties": {
+                "instanceId": { "$ref": "#/$defs/id" },
+                "roles": {
+                  "description": "Role names as Opti ID sends them, e.g. 'Content Editors', 'Content Admins', 'Commerce Admins', 'Super Admin'.",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/nonEmpty" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "users": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [ "id", "email" ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "email": { "type": "string", "format": "email" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "groups": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "id": {
+      "description": "Letters, digits, '-', '_' and '.' only: ids appear in URL paths.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,100}$"
+    },
+    "httpUrl": { "type": "string", "format": "uri", "pattern": "^https?://" }
+  }
+}

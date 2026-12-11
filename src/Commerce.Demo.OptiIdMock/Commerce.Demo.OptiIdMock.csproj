@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Local-only fake Opti ID identity provider (SPEC §15, ADR-011). Never deployed; no Optimizely packages. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" Version="9.7.1" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="optiid-mock.json;optiid-mock.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ProjectExtensions><VisualStudio><UserProperties optiid-mock_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
+
+</Project>

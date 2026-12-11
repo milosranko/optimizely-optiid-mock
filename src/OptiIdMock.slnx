@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Commerce.Demo.OptiIdMock/Commerce.Demo.OptiIdMock.csproj" />
+  <Project Path="Commerce.Demo.OptiIdMock.Tests/Commerce.Demo.OptiIdMock.Tests.csproj" />
+</Solution>

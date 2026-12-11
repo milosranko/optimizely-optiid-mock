@@ -1,0 +1,52 @@
+{
+  "$schema": "./optiid-mock.schema.json",
+  "tokenLifetimeSeconds": 3600,
+  "client": {
+    "clientId": "commerce-demo-local",
+    "clientSecret": "local-mock-not-a-secret",
+    "redirectUris": [ "https://localhost:5000/signin-oid" ],
+    "postLogoutRedirectUris": [ "https://localhost:5000/signout-oid" ]
+  },
+  "organization": { "id": "org-commerce-demo", "name": "Commerce Demo (local mock)" },
+  "instances": [
+    { "id": "cms-local", "name": "Commerce Demo CMS (local)", "productName": "Optimizely CMS", "productType": "PaaS", "region": "local" },
+    { "id": "admin-center", "name": "Admin Center", "productName": "Admin Center" }
+  ],
+  "groups": [
+    {
+      "id": "grp-editors",
+      "name": "Editors",
+      "description": "Edit and publish content",
+      "instancePermissions": [ { "instanceId": "cms-local", "roles": [ "Content Editors" ] } ]
+    },
+    {
+      "id": "grp-content-admins",
+      "name": "Content admins",
+      "instancePermissions": [ { "instanceId": "cms-local", "roles": [ "Content Editors", "Content Admins" ] } ]
+    },
+    {
+      "id": "grp-commerce-admins",
+      "name": "Commerce admins",
+      "instancePermissions": [ { "instanceId": "cms-local", "roles": [ "Commerce Admins" ] } ]
+    },
+    {
+      "id": "grp-org-admins",
+      "name": "Organization admins",
+      "description": "Super Admin in Admin Center: may run user synchronization",
+      "instancePermissions": [ { "instanceId": "admin-center", "roles": [ "Super Admin" ] } ]
+    },
+    {
+      "id": "grp-marketing",
+      "name": "Marketing",
+      "description": "Has no permission on the CMS instance",
+      "instancePermissions": []
+    }
+  ],
+  "users": [
+    { "id": "u-editor", "email": "editor@commerce-demo.local", "firstName": "Eva", "lastName": "Editor", "groups": [ "grp-editors" ] },
+    { "id": "u-content-admin", "email": "content.admin@commerce-demo.local", "firstName": "Carl", "lastName": "Content", "groups": [ "grp-content-admins" ] },
+    { "id": "u-commerce-admin", "email": "commerce.admin@commerce-demo.local", "firstName": "Cora", "lastName": "Commerce", "groups": [ "grp-editors", "grp-commerce-admins" ] },
+    { "id": "u-super-admin", "email": "super.admin@commerce-demo.local", "firstName": "Sam", "lastName": "Super", "groups": [ "grp-content-admins", "grp-commerce-admins", "grp-org-admins" ] },
+    { "id": "u-no-access", "email": "no.access@commerce-demo.local", "firstName": "Nina", "lastName": "Nobody", "groups": [ "grp-marketing" ] }
+  ]
+}
